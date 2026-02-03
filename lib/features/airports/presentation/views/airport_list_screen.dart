@@ -8,6 +8,7 @@ class AirportListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(airportsViewModelProvider);
+    final TextEditingController searchController = TextEditingController();
     
     return Scaffold(
       appBar: AppBar(
@@ -18,17 +19,43 @@ class AirportListScreen extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: TextFormField(
+                controller: searchController,
+                decoration: const InputDecoration(
+                  labelText: 'Search Airports',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  if(value.isNotEmpty && value.length >= 3) {
+                    ref.read(airportsViewModelProvider.notifier).searchAirports(value);
+                  }
+                },
+              ),
+            ),
+
             if (state.isLoading)
               const CircularProgressIndicator(),
-            const Text(
-              'Airport List Screen',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'TODO: Implement the airport list here',
-              style: TextStyle(fontSize: 16),
-            ),
+            if (state.error != null)
+              Text(
+                state.error ?? 'Please try again',
+                style: const TextStyle(color: Colors.red),
+              ),
+            if (state.airports != null && state.airports!.isNotEmpty)
+              Expanded(
+                child: ListView.builder(
+                  itemCount: state.airports!.length,
+                  itemBuilder: (ctx, index) {
+                    final airport = state.airports![index];
+
+                    return ListTile(
+                      title: Text(airport.name.toString()),
+                      subtitle: Text(airport.municipality.toString()),
+                    );
+                  }
+                ),
+              ),
           ],
         ),
       ),

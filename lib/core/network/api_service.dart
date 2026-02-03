@@ -25,25 +25,29 @@ class ApiService {
   /// 
   /// [endpoint] - The API endpoint path (e.g., '/api/v1/airports/search')
   /// [queryParams] - Optional query parameters as a Map
-  Future<Map<String, dynamic>> get(
+  Future<List> get(
     String endpoint, {
     Map<String, String>? queryParams,
   }) async {
-    final uri = Uri.parse('$baseUrl$endpoint').replace(
-      queryParameters: queryParams,
-    );
-    
-    final headers = {
-      'Content-Type': 'application/json',
-      if (_apiKey != null) 'X-API-Key': _apiKey!,
-    };
-    
-    final response = await http.get(uri, headers: headers);
-    
-    if (response.statusCode == 200) {
-      return json.decode(response.body) as Map<String, dynamic>;
-    } else {
-      throw Exception('Failed to load data: ${response.statusCode}');
+    try {
+      final uri = Uri.parse('$baseUrl$endpoint').replace(
+        queryParameters: queryParams,
+      );
+
+      final headers = {
+        'Content-Type': 'application/json',
+        if (_apiKey != null) 'X-API-Key': _apiKey!,
+      };
+
+      final response = await http.get(uri, headers: headers);
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to load data: ${response.statusCode}');
+      }
+    } catch(_) {
+      rethrow;
     }
   }
 }
